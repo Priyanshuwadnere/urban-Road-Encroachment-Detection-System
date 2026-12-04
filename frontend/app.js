@@ -14,6 +14,32 @@ window.encroachmentPolygons = {};
 window.vectorEncroachmentPolygons = {};
 let vectorMap = null;
 
+// Static fallback resolver for GitHub Pages / static hosting (preserves live FastAPI at /frontend/)
+const IS_STATIC_HOST = !window.location.pathname.includes("/frontend/");
+function resolveUrl(path) {
+    if (!IS_STATIC_HOST) return path;
+    if (path === "/api/summary") return "./static_api/summary.json";
+    if (path === "/api/encroachments") return "./static_api/encroachments.json";
+    if (path === "/api/properties") return "./static_api/properties.json";
+    if (path === "/api/report") return "./static_api/report.html";
+    if (path === "/api/export/csv") return "./dataset/gis_outputs/encroachment_results.csv";
+    if (path === "/api/export/geojson") return "./dataset/gis_layers/08_POTENTIAL_ENCROACHMENT.geojson";
+    if (path.startsWith("/api/report/")) {
+        const cid = path.replace("/api/report/", "").trim();
+        if (cid.toUpperCase() === "E-01" || cid === "ENC-4A8C13E2") return "./static_api/report_ENC-4A8C13E2.html";
+        if (cid.toUpperCase() === "E-02" || cid === "ENC-FFF7E662") return "./static_api/report_ENC-FFF7E662.html";
+        return `./static_api/report_${cid}.html`;
+    }
+    if (path.startsWith("/api/layers/")) {
+        const layerName = path.replace("/api/layers/", "");
+        return `./dataset/gis_layers/${layerName}.geojson`;
+    }
+    if (path.startsWith("/dataset/") || path.startsWith("/runs/") || path.startsWith("/frontend/")) {
+        return `.${path}`;
+    }
+    return path;
+}
+
 document.addEventListener("DOMContentLoaded", () => {
     loadSummary();
     loadCases();
@@ -45,7 +71,7 @@ function switchTab(tabId) {
 // Fetch Summary Cards Data
 async function loadSummary() {
     try {
-        const res = await fetch("/api/summary");
+        const res = await fetch(resolveUrl("/api/summary"));
         const data = await res.json();
 
         const elStudy = document.getElementById("sum-study-area");
@@ -79,7 +105,7 @@ async function loadSummary() {
 // Fetch Encroachment Cases Table Data
 async function loadCases() {
     try {
-        const res = await fetch("/api/encroachments");
+        const res = await fetch(resolveUrl("/api/encroachments"));
         const data = await res.json();
         allCases = data.cases || [];
         renderCasesTable(allCases);
@@ -91,7 +117,7 @@ async function loadCases() {
 // Fetch Properties Table Data
 async function loadProperties() {
     try {
-        const res = await fetch("/api/properties");
+        const res = await fetch(resolveUrl("/api/properties"));
         const data = await res.json();
         allProperties = data.properties || [];
         renderPropertyTable(allProperties);
@@ -163,7 +189,7 @@ function renderCasesTable(cases) {
                 <td>
                     <div style="display:flex; gap:6px;">
                         <button class="btn btn-secondary btn-sm" onclick="openCaseModal('${c.case_id}')">Inspect</button>
-                        <a href="/api/report/${c.case_id}" target="_blank" class="btn btn-primary btn-sm" style="text-decoration:none;">Notice</a>
+                        <a href="${resolveUrl('/api/report/' + c.case_id)}" target="_blank" class="btn btn-primary btn-sm" style="text-decoration:none;">Notice</a>
                     </div>
                 </td>
             </tr>
@@ -229,7 +255,7 @@ function openCaseModal(caseId) {
             </table>
 
             <div style="margin: 16px 0; display: flex; gap: 10px;">
-                <a href="/api/report/${c.case_id}" target="_blank" class="btn btn-primary" style="flex: 1; text-align: center; text-decoration: none; padding: 9px 14px; font-size: 13px;">
+                <a href="${resolveUrl('/api/report/' + c.case_id)}" target="_blank" class="btn btn-primary" style="flex: 1; text-align: center; text-decoration: none; padding: 9px 14px; font-size: 13px;">
                     Generate Municipal Notice &amp; Technical Sheet
                 </a>
             </div>
@@ -305,12 +331,12 @@ async function initMap() {
     map.fitBounds(imgBounds);
 
     // Base Layers
-    const baseDroneClean = L.imageOverlay('/dataset/gis_outputs/original_drone_survey.jpg', imgBounds, {
+    const baseDroneClean = L.imageOverlay(resolveUrl('/dataset/gis_outputs/original_drone_survey.jpg'), imgBounds, {
         opacity: 1.0,
         attribution: 'UAV Aerial Drone Survey (1024x723, Unmodified)'
     }).addTo(map);
 
-    const baseDroneAnnotated = L.imageOverlay('/dataset/gis_outputs/encroachment_reference_survey.jpg', imgBounds, {
+    const baseDroneAnnotated = L.imageOverlay(resolveUrl('/dataset/gis_outputs/encroachment_reference_survey.jpg'), imgBounds, {
         opacity: 0.9,
         attribution: 'UAV Aerial Drone Survey (Reference Ground-Truth Markings)'
     });
@@ -347,7 +373,7 @@ async function initMap() {
 
     try {
         // 1. Building Footprints Layer
-        const resB = await fetch("/api/layers/05_BUILDING_FOOTPRINTS_IMAGE");
+        const resB = await fetch(resolveUrl("/api/layers/05_BUILDING_FOOTPRINTS_IMAGE"));
         const dataB = await resB.json();
         L.geoJSON(dataB, {
             style: { color: "#1e3a8a", fillColor: "#3b82f6", fillOpacity: 0.35, weight: 1.8 },
@@ -374,7 +400,7 @@ async function initMap() {
         }).addTo(buildingFootprintsLayer);
 
         // 2. Cadastral Property Boundary Layer
-        const resP = await fetch("/api/layers/01_PROPERTY_BOUNDARY_IMAGE");
+        const resP = await fetch(resolveUrl("/api/layers/01_PROPERTY_BOUNDARY_IMAGE"));
         const dataP = await resP.json();
         L.geoJSON(dataP, {
             style: { color: "#0284c7", fillColor: "#e0f2fe", fillOpacity: 0.08, weight: 1.8, dashArray: "4, 4" },
@@ -394,7 +420,7 @@ async function initMap() {
         }).addTo(parcelsLayer);
 
         // 3. Road ROW Layer
-        const resR = await fetch("/api/layers/02_ROAD_ROW_IMAGE");
+        const resR = await fetch(resolveUrl("/api/layers/02_ROAD_ROW_IMAGE"));
         const dataR = await resR.json();
         L.geoJSON(dataR, {
             style: { color: "#ca8a04", fillColor: "transparent", weight: 2.2, dashArray: "6, 6" },
@@ -404,7 +430,7 @@ async function initMap() {
         }).addTo(rowLayer);
 
         // 4. Footpaths Layer
-        const resSM = await fetch("/api/layers/06_SIDE_MARGINS_IMAGE");
+        const resSM = await fetch(resolveUrl("/api/layers/06_SIDE_MARGINS_IMAGE"));
         const dataSM = await resSM.json();
         L.geoJSON(dataSM, {
             style: { color: "#0891b2", fillColor: "#cffafe", fillOpacity: 0.25, weight: 2.0, dashArray: "4, 4" },
@@ -429,7 +455,7 @@ async function initMap() {
         }).addTo(footpathsLayer);
 
         // 5. Existing Carriageway Layer
-        const resCW = await fetch("/api/layers/04_EXISTING_CARRIAGEWAY_IMAGE");
+        const resCW = await fetch(resolveUrl("/api/layers/04_EXISTING_CARRIAGEWAY_IMAGE"));
         const dataCW = await resCW.json();
         L.geoJSON(dataCW, {
             style: { color: "#dc2626", fillColor: "#64748b", fillOpacity: 0.25, weight: 2.2 },
@@ -439,14 +465,14 @@ async function initMap() {
         }).addTo(carriagewayLayer);
 
         // 6. Centerline Layer
-        const resCL = await fetch("/api/layers/03_ROAD_CENTERLINE_IMAGE");
+        const resCL = await fetch(resolveUrl("/api/layers/03_ROAD_CENTERLINE_IMAGE"));
         const dataCL = await resCL.json();
         L.geoJSON(dataCL, {
             style: { color: "#16a34a", weight: 2.0, dashArray: "5, 5" }
         }).addTo(centerlineLayer);
 
         // 7. Chainage Markers Layer
-        const resCH = await fetch("/api/layers/09_CHAINAGE_IMAGE");
+        const resCH = await fetch(resolveUrl("/api/layers/09_CHAINAGE_IMAGE"));
         const dataCH = await resCH.json();
         L.geoJSON(dataCH, {
             pointToLayer: (feat, latlng) => L.circleMarker(latlng, {
@@ -462,7 +488,7 @@ async function initMap() {
         }).addTo(chainageLayer);
 
         // 8. Synthetic Reference Encroachments Layer
-        const resE = await fetch("/api/layers/08_POTENTIAL_ENCROACHMENT_IMAGE");
+        const resE = await fetch(resolveUrl("/api/layers/08_POTENTIAL_ENCROACHMENT_IMAGE"));
         const dataE = await resE.json();
         L.geoJSON(dataE, {
             style: { color: "#b91c1c", fillColor: "#dc2626", fillOpacity: 0.65, weight: 2.5 },
@@ -503,7 +529,7 @@ async function initMap() {
         }).addTo(benchmarkLayer);
 
         // 9. YOLOv8n-seg Predictions Layer
-        const resY = await fetch("/api/layers/10_YOLO_PREDICTIONS_IMAGE");
+        const resY = await fetch(resolveUrl("/api/layers/10_YOLO_PREDICTIONS_IMAGE"));
         const dataY = await resY.json();
         L.geoJSON(dataY, {
             style: (feat) => {
@@ -588,7 +614,7 @@ async function initVectorMap() {
     const encroachmentLayer = L.layerGroup().addTo(vectorMap);
 
     try {
-        const resP = await fetch("/api/layers/01_PROPERTY_BOUNDARY");
+        const resP = await fetch(resolveUrl("/api/layers/01_PROPERTY_BOUNDARY"));
         L.geoJSON(await resP.json(), {
             style: { color: "#0284c7", fillColor: "#e0f2fe", fillOpacity: 0.45, weight: 1.5 },
             onEachFeature: (feat, layer) => {
@@ -608,27 +634,27 @@ async function initVectorMap() {
             }
         }).addTo(parcelsLayer);
 
-        const resR = await fetch("/api/layers/02_ROAD_ROW");
+        const resR = await fetch(resolveUrl("/api/layers/02_ROAD_ROW"));
         L.geoJSON(await resR.json(), {
             style: { color: "#b91c1c", fillColor: "#fef2f2", fillOpacity: 0.25, weight: 2, dashArray: "5, 5" }
         }).addTo(rowLayer);
 
-        const resCW = await fetch("/api/layers/04_EXISTING_CARRIAGEWAY");
+        const resCW = await fetch(resolveUrl("/api/layers/04_EXISTING_CARRIAGEWAY"));
         L.geoJSON(await resCW.json(), {
             style: { color: "#475569", fillColor: "#cbd5e1", fillOpacity: 0.55, weight: 1 }
         }).addTo(carriagewayLayer);
 
-        const resCL = await fetch("/api/layers/03_ROAD_CENTERLINE");
+        const resCL = await fetch(resolveUrl("/api/layers/03_ROAD_CENTERLINE"));
         L.geoJSON(await resCL.json(), {
             style: { color: "#ca8a04", weight: 2.2, dashArray: "4, 4" }
         }).addTo(centerlineLayer);
 
-        const resCH = await fetch("/api/layers/09_CHAINAGE");
+        const resCH = await fetch(resolveUrl("/api/layers/09_CHAINAGE"));
         L.geoJSON(await resCH.json(), {
             pointToLayer: (feat, latlng) => L.circleMarker(latlng, { radius: 4, color: "#0f172a", fillColor: "#0f172a", fillOpacity: 1 })
         }).addTo(chainageLayer);
 
-        const resE = await fetch("/api/layers/08_POTENTIAL_ENCROACHMENT");
+        const resE = await fetch(resolveUrl("/api/layers/08_POTENTIAL_ENCROACHMENT"));
         L.geoJSON(await resE.json(), {
             style: { color: "#b91c1c", fillColor: "#dc2626", fillOpacity: 0.90, weight: 2 },
             onEachFeature: (feat, layer) => {
@@ -904,10 +930,10 @@ function loadPredictionsGallery() {
     if (!gallery) return;
 
     const samplePreds = [
-        { frame: "DRONE_SURVEY_R001_CORRIDOR", file: "/dataset/gis_outputs/encroachment_drone_overlay.jpg", classes: "E-01: Awning / Canopy (P-07) & E-02: Shop Extension Shed (P-08)" },
-        { frame: "R001_SEQ03_FRAME001", file: "/runs/segmentation/predictions/R001_SEQ03_FRAME001_pred.jpg", classes: "building, compound_wall" },
-        { frame: "R001_SEQ03_FRAME005", file: "/runs/segmentation/predictions/R001_SEQ03_FRAME005_pred.jpg", classes: "building, ramp" },
-        { frame: "R001_SEQ03_FRAME015", file: "/runs/segmentation/predictions/R001_SEQ03_FRAME015_pred.jpg", classes: "building, ramp, compound_wall" },
+        { frame: "DRONE_SURVEY_R001_CORRIDOR", file: resolveUrl("/dataset/gis_outputs/encroachment_drone_overlay.jpg"), classes: "E-01: Awning / Canopy (P-07) & E-02: Shop Extension Shed (P-08)" },
+        { frame: "R001_SEQ03_FRAME001", file: resolveUrl("/runs/segmentation/predictions/R001_SEQ03_FRAME001_pred.jpg"), classes: "building, compound_wall" },
+        { frame: "R001_SEQ03_FRAME005", file: resolveUrl("/runs/segmentation/predictions/R001_SEQ03_FRAME005_pred.jpg"), classes: "building, ramp" },
+        { frame: "R001_SEQ03_FRAME015", file: resolveUrl("/runs/segmentation/predictions/R001_SEQ03_FRAME015_pred.jpg"), classes: "building, ramp, compound_wall" },
     ];
 
     gallery.innerHTML = samplePreds.map(p => `

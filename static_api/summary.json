@@ -1,0 +1,11 @@
+{
+  "study_area": "Synthetic Colony",
+  "road_id": "R-001",
+  "properties_count": 10,
+  "legal_row_width_m": 9.0,
+  "existing_carriageway_m": 6.0,
+  "physical_detections_count": 2,
+  "potential_encroachment_cases_count": 2,
+  "potential_encroachment_area_sqm": 9.6,
+  "disclaimer": "SYNTHETIC / ACADEMIC PROTOTYPE \u2014 NOT AN OFFICIAL MUNICIPAL RECORD"
+}

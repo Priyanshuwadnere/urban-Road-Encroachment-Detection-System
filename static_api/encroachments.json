@@ -1,0 +1,108 @@
+{
+  "count": 2,
+  "cases": [
+    {
+      "case_id": "ENC-4A8C13E2",
+      "detection_id": "REF-BENCHMARK-E01",
+      "frame_id": "DRONE_SURVEY_R001_CORRIDOR.jpg",
+      "sequence_id": "SYNTHETIC_SEQ01",
+      "class_id": 6,
+      "class_name": "awning / shop-side canopy extension",
+      "structure_concept": "awning / shop-side canopy extension",
+      "data_provenance": "SYNTHETIC_GIS_REFERENCE_BENCHMARK",
+      "parcel_id": "P-07",
+      "row_id": "ROW-R001-01",
+      "status": "POTENTIAL ROAD ROW ENCROACHMENT",
+      "action_required": "FIELD VERIFICATION REQUIRED",
+      "severity": "HIGH",
+      "confidence": 1.0,
+      "chainage_m": 11.0,
+      "chainage_str": "0+023.3",
+      "area_sqm": 6.0,
+      "frontage_m": 5.0,
+      "max_projection_m": 1.2,
+      "overlap_ratio_pct": 23.08,
+      "disclaimer": "SYNTHETIC / ACADEMIC PROTOTYPE \u2014 NOT AN OFFICIAL MUNICIPAL RECORD",
+      "created_at": "2026-10-18 18:09:40",
+      "encroachment_polygon_geojson": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              27.8,
+              25.75
+            ],
+            [
+              29.0,
+              25.75
+            ],
+            [
+              29.0,
+              20.75
+            ],
+            [
+              27.8,
+              20.75
+            ],
+            [
+              27.8,
+              25.75
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "case_id": "ENC-FFF7E662",
+      "detection_id": "REF-BENCHMARK-E02",
+      "frame_id": "DRONE_SURVEY_R001_CORRIDOR.jpg",
+      "sequence_id": "SYNTHETIC_SEQ01",
+      "class_id": 2,
+      "class_name": "shop_extension / veranda shed",
+      "structure_concept": "shop_extension / veranda shed",
+      "data_provenance": "SYNTHETIC_GIS_REFERENCE_BENCHMARK",
+      "parcel_id": "P-08",
+      "row_id": "ROW-R001-01",
+      "status": "POTENTIAL ROAD ROW ENCROACHMENT",
+      "action_required": "FIELD VERIFICATION REQUIRED",
+      "severity": "MODERATE",
+      "confidence": 1.0,
+      "chainage_m": 17.05,
+      "chainage_str": "0+017.1",
+      "area_sqm": 3.6,
+      "frontage_m": 4.5,
+      "max_projection_m": 0.8,
+      "overlap_ratio_pct": 18.6,
+      "disclaimer": "SYNTHETIC / ACADEMIC PROTOTYPE \u2014 NOT AN OFFICIAL MUNICIPAL RECORD",
+      "created_at": "2026-10-18 18:09:40",
+      "encroachment_polygon_geojson": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              28.2,
+              19.5
+            ],
+            [
+              29.0,
+              19.5
+            ],
+            [
+              29.0,
+              15.0
+            ],
+            [
+              28.2,
+              15.0
+            ],
+            [
+              28.2,
+              19.5
+            ]
+          ]
+        ]
+      }
+    }
+  ],
+  "disclaimer": "SYNTHETIC / ACADEMIC PROTOTYPE \u2014 NOT AN OFFICIAL MUNICIPAL RECORD"
+}

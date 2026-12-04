@@ -83,11 +83,12 @@ class GISMapVisualizer:
                     ax, g, facecolor="#e1f5fe", edgecolor="#0288d1", linestyle="-", linewidth=1.2, alpha=0.6
                 )
                 cent = g.centroid
+                lbl_x = cent.x + 6.5 if p.parcel_id in ("P-07", "P-08") else cent.x
                 ax.text(
-                    cent.x,
+                    lbl_x,
                     cent.y,
                     p.parcel_id,
-                    fontsize=8.5,
+                    fontsize=9,
                     fontweight="bold",
                     color="#01579b",
                     ha="center",
@@ -169,16 +170,18 @@ class GISMapVisualizer:
                     concept_str = r.structure_concept or r.class_name
                     tag = "[REF]" if r.data_provenance == "SYNTHETIC_GIS_REFERENCE_BENCHMARK" else "[ML]"
                     area_val = r.metrics.area_sqm if r.metrics else (r.area_sqm if hasattr(r, "area_sqm") else 0.0)
-                    label_str = f"{tag} {enc_name} on {r.parcel_id}\n{concept_str}\n{area_val:.2f} m²"
-                    ax.text(
-                        cent.x - 3.2,
-                        cent.y,
+                    concept_short = "awning / canopy ext." if is_e01 else "shop ext. / veranda shed"
+                    label_str = f"{tag} {enc_name} ({r.parcel_id})\n{concept_short}\n{area_val:.2f} m²"
+                    ax.annotate(
                         label_str,
-                        fontsize=7.5,
+                        xy=(cent.x + 0.4, cent.y),
+                        xytext=(30.6, cent.y),
+                        fontsize=8.0,
                         fontweight="bold",
                         color="#b71c1c",
-                        bbox=dict(boxstyle="round,pad=0.3", facecolor="white", edgecolor="#b71c1c", alpha=0.95),
-                        ha="right",
+                        bbox=dict(boxstyle="round,pad=0.32", facecolor="white", edgecolor="#b71c1c", lw=1.3, alpha=0.97),
+                        arrowprops=dict(arrowstyle="->", color="#b71c1c", lw=1.4),
+                        ha="left",
                         va="center",
                     )
                 except Exception:
